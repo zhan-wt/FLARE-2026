@@ -1,0 +1,40 @@
+# Quick configuration for a fast CPU end-to-end demonstration (minutes).
+# Tiny phantoms + few steps -> verifies the pipeline runs. Metrics are meaningless.
+
+data:
+  shape: [32, 48, 48]
+  spacing: [2.5, 1.5, 1.5]
+  num_organs: 3
+  n_labeled: 6
+  n_val: 2
+  n_unlabeled: 4
+
+train:
+  max_steps: 60
+  batch_size: 2
+  lr: 0.001
+  amp: false
+  val_every: 60
+  resenc_preset: tiny
+  mednext_preset: tiny
+  w_focal: 0.5
+  w_tversky: 0.5
+  tversky_beta: 0.7
+
+pseudo:
+  tau_conf: 0.90
+  tau_entropy: 0.35
+  tau_lesion_conf: 0.60
+
+student:
+  width: 16
+  temperature: 2.0
+  w_sup: 1.0
+  w_kd: 1.0
+  w_feat: 0.5
+  lr: 0.001
+  batch_size: 2
+  max_steps: 60
+
+eval:
+  amp: false

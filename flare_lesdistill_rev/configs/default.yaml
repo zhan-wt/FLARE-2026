@@ -1,0 +1,47 @@
+# FLARE-LesDistill default configuration.
+#
+# NOTE on data: by default this uses the synthetic phantom generator so the whole
+# pipeline runs without the (currently unavailable) FLARE 2026 data. To train on
+# real data, replace the dataset in flare_lesdistill/data with the NIfTI adapter
+# (flare_lesdistill.data.NiftiCTDataset) and keep everything else unchanged.
+#
+# Target hardware for a real run: NVIDIA A800 80GB (teachers at ResEnc-L / MedNeXt).
+
+data:
+  # synthetic phantom settings (stand-in for FLARE CT volumes)
+  shape: [64, 96, 96]        # patch / phantom size (D, H, W)
+  spacing: [2.5, 1.5, 1.5]   # anisotropic spacing in mm
+  num_organs: 4
+  # FLARE low-resource regime: few labeled, many unlabeled
+  n_labeled: 24
+  n_val: 8
+  n_unlabeled: 48
+
+train:                       # teacher / supervised training
+  max_steps: 1000
+  batch_size: 2
+  lr: 0.001
+  amp: true
+  val_every: 200
+  num_workers: 0
+  w_focal: 0.5
+  w_tversky: 0.5
+  tversky_beta: 0.7          # beta > alpha -> higher lesion recall
+
+pseudo:                      # uncertainty-gated pseudo-labeling
+  tau_conf: 0.90             # organ confidence threshold
+  tau_entropy: 0.35          # max normalized entropy to accept
+  tau_lesion_conf: 0.60      # lower bar for lesions (recall-preserving)
+
+student:                     # distillation to fast student
+  width: 16
+  temperature: 2.0
+  w_sup: 1.0
+  w_kd: 1.0
+  w_feat: 0.5
+  lr: 0.001
+  batch_size: 2
+  max_steps: 1000
+
+eval:
+  amp: true

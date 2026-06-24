@@ -1,0 +1,22 @@
+# FLARE-LesDistill reference implementation -- core dependencies.
+#
+# The pipeline runs on CPU for the synthetic harness; a CUDA GPU (target: NVIDIA
+# A800 80GB) is recommended for real-scale teacher training. Install a CUDA build
+# of torch from https://pytorch.org for GPU use.
+
+numpy>=1.24
+scipy>=1.10
+torch>=2.0,<2.6
+PyYAML>=6.0
+
+# --- optional ---
+# onnx is required only for scripts/export_deploy.py (ONNX export).
+onnx>=1.15            # optional: ONNX export
+# pytest is required only to run the unit tests in tests/.
+pytest>=7.0           # optional: testing
+
+# --- optional, real-data + deployment (not needed for the synthetic harness) ---
+# nibabel>=5.0        # NIfTI I/O for the real FLARE data adapter
+# SimpleITK>=2.3      # resampling / orientation handling for real CT
+# tensorrt            # INT8 engine build (requires NVIDIA GPU + matching CUDA)
+# pycuda              # TensorRT calibration bindings
